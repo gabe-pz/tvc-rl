@@ -157,7 +157,20 @@ int main(void){
         //set the gimbal offsets
         float servosXOffset = distX(gen);//misalignment x
         float servosYOffset = distY(gen);//misalignment y
+        
+        //*****GYRO NOISE*****
+        //create dist for values
+        std::uniform_real_distribution<double> driftVals(deg2rad(-5), deg2rad(5));//-5 to 5 in degs for the typical drift value 
+        std::uniform_real_distribution<double> bOffsetVals(deg2rad(-1.5), deg2rad(1.5));//-1 to 1 in degs for offset bias 
+        std::uniform_real_distribution<double> nVals(deg2rad(0.003), deg2rad(0.007));//N values between 0.003 deg and 0.007 deg for use in standard dev for gaussianWN
+        
+        //sample values
+        double driftVal = driftVals(gen);
+        double bOffset = bOffsetVals(gen);
+        double NVal = nVals(gen);
 
+        double b_k = 0.0;
+        
         //******RESET TRACKING VARIABLES*******
         //time and state
         t = 0.0; 
@@ -285,7 +298,7 @@ int main(void){
 
             //physics update
             stateUpdate(dt, t, U, sigmaU, currentServoX, currentServoY, servosXOffset, servosYOffset, pinkNoise, position, velocity, stateQ, stateQMeasure, 
-                    angularAccleration, angularVelocity, angularPosition, angularVelocityMeasure, angularPositionMeasure, gen);
+                    angularAccleration, angularVelocity, angularPosition, angularVelocityMeasure, angularPositionMeasure, gen, NVal, bOffset, driftVal, tBurn, b_k);
 
         } 
 

@@ -3,7 +3,7 @@
 void stateUpdate(const double dt, double t, double U, double sigmaU, float actionX, float actionY, float servoXOffset, float servoYOffset, 
         std::array<std::vector<double>, 3> pinkNoise, std::array<double, 3>& position, std::array<double, 3>& velocity, std::array<double, 4>& stateQ, 
         std::array<double, 4>& stateQMeasure, std::array<double, 3>& angularAccleration, std::array<double, 3>& angularVelocity, std::array<double, 2>& psi, 
-        std::array<double, 3>& angularVelocityMeasure, std::array<double, 2>& psiMeasure, std::mt19937& gen){ 
+        std::array<double, 3>& angularVelocityMeasure, std::array<double, 2>& psiMeasure, std::mt19937& gen, double N, double bOffset, double driftVal, double epT, double& b_k){ 
     
     //*****CONSTANT SCALARS***** 
     //rocket constants
@@ -100,10 +100,16 @@ void stateUpdate(const double dt, double t, double U, double sigmaU, float actio
     angularVelocity[0] += dt*angularAccleration[0];
     angularVelocity[1] += dt*angularAccleration[1];
     
-    //determine measured angularVelocity to simulate sensor readings
-    std::normal_distribution<double> gaussianDist(0, deg2rad(0.005)/std::sqrt(dt)); 
-    angularVelocityMeasure[0] = angularVelocity[0] + gaussianDist(gen);
-    angularVelocityMeasure[1] = angularVelocity[1] + gaussianDist(gen);
+    //determine measured angularVelocity to simulate sensor readings  
+    double sigmaB = driftVal*std::sqrt(dt/epT);
+    double sigmaWN = N/std::sqrt(dt);
+    std::normal_distribution<double> gaussianDistBias(0, sigmaB);
+    std::normal_distribution<double> gaussianDistWN(0, sigmaWN);
+    
+    b_k += gaussianDistBias(gen);
+                                                               
+    angularVelocityMeasure[0] = angularVelocity[0] + gaussianDistWN(gen) + bOffset + b_k;
+    angularVelocityMeasure[1] = angularVelocity[1] + gaussianDistWN(gen) + bOffset + b_k;
 
     //convert both angularVelocity and measuredAngularVelocity to pure quaternions
     std::array<double, 4> angularVelocityQ = vectorToPureQuaternion(angularVelocity);
