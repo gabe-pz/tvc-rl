@@ -27,7 +27,7 @@ int main(void){
     //time and ep
     const double dt = 0.0001;
     const double simTime = tBurn; 
-    const int numEpisodes = 50000;
+    const int numEpisodes = 70000;
     const int epBatchAmount = 1000;
     const int epBatchAmountCSV = 100;
 
@@ -160,16 +160,16 @@ int main(void){
         
         //*****GYRO NOISE*****
         //create dist for values
-        std::uniform_real_distribution<double> driftVals(deg2rad(-5), deg2rad(5));//-5 to 5 in degs for the typical drift value 
-        std::uniform_real_distribution<double> bOffsetVals(deg2rad(-1.5), deg2rad(1.5));//-1 to 1 in degs for offset bias 
+        std::uniform_real_distribution<double> driftVals(deg2rad(0.1), deg2rad(1));//-5 to 5 in degs for the typical drift value 
+        std::uniform_real_distribution<double> bOffsetVals(deg2rad(-2), deg2rad(2));//-1 to 1 in degs for offset bias 
         std::uniform_real_distribution<double> nVals(deg2rad(0.003), deg2rad(0.007));//N values between 0.003 deg and 0.007 deg for use in standard dev for gaussianWN
         
         //sample values
         double driftVal = driftVals(gen);
-        double bOffset = bOffsetVals(gen);
         double NVal = nVals(gen);
-
-        double b_k = 0.0;
+        
+        std::array<double, 2> bOffsets = {bOffsetVals(gen), bOffsetVals(gen)};
+        std::array<double, 2> bKs = {0.0, 0.0};
         
         //******RESET TRACKING VARIABLES*******
         //time and state
@@ -298,7 +298,7 @@ int main(void){
 
             //physics update
             stateUpdate(dt, t, U, sigmaU, currentServoX, currentServoY, servosXOffset, servosYOffset, pinkNoise, position, velocity, stateQ, stateQMeasure, 
-                    angularAccleration, angularVelocity, angularPosition, angularVelocityMeasure, angularPositionMeasure, gen, NVal, bOffset, driftVal, tBurn, b_k);
+                    angularAccleration, angularVelocity, angularPosition, angularVelocityMeasure, angularPositionMeasure, gen, bOffsets, bKs, driftVal, NVal, tBurn);
 
         } 
 

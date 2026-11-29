@@ -3,7 +3,8 @@
 void stateUpdate(const double dt, double t, double U, double sigmaU, float actionX, float actionY, float servoXOffset, float servoYOffset, 
         std::array<std::vector<double>, 3> pinkNoise, std::array<double, 3>& position, std::array<double, 3>& velocity, std::array<double, 4>& stateQ, 
         std::array<double, 4>& stateQMeasure, std::array<double, 3>& angularAccleration, std::array<double, 3>& angularVelocity, std::array<double, 2>& psi, 
-        std::array<double, 3>& angularVelocityMeasure, std::array<double, 2>& psiMeasure, std::mt19937& gen, double N, double bOffset, double driftVal, double epT, double& b_k){ 
+        std::array<double, 3>& angularVelocityMeasure, std::array<double, 2>& psiMeasure, std::mt19937& gen, std::array<double, 2> bOffsets, 
+        std::array<double, 2>& bKs, double driftVal, double N, double epT){
     
     //*****CONSTANT SCALARS***** 
     //rocket constants
@@ -106,10 +107,11 @@ void stateUpdate(const double dt, double t, double U, double sigmaU, float actio
     std::normal_distribution<double> gaussianDistBias(0, sigmaB);
     std::normal_distribution<double> gaussianDistWN(0, sigmaWN);
     
-    b_k += gaussianDistBias(gen);
-                                                               
-    angularVelocityMeasure[0] = angularVelocity[0] + gaussianDistWN(gen) + bOffset + b_k;
-    angularVelocityMeasure[1] = angularVelocity[1] + gaussianDistWN(gen) + bOffset + b_k;
+    bKs[0] += gaussianDistBias(gen);                                                           
+    bKs[1] += gaussianDistBias(gen);
+
+    angularVelocityMeasure[0] = angularVelocity[0] + gaussianDistWN(gen) + bOffsets[0] + bKs[0];
+    angularVelocityMeasure[1] = angularVelocity[1] + gaussianDistWN(gen) + bOffsets[1] + bKs[1];
 
     //convert both angularVelocity and measuredAngularVelocity to pure quaternions
     std::array<double, 4> angularVelocityQ = vectorToPureQuaternion(angularVelocity);

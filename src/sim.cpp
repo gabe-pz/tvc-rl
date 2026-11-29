@@ -58,10 +58,26 @@ int main(void){
     std::array<double, 2> angularPositionMeasure = {0.0, 0.0};
 
 
+
     //*****RAYLIB INITALIZATION*****
     int FPS = 60;  
     Camera3D camera = raylibInit(FPS, position);
     int iterationsPerFrame = (1/(dt*FPS));//raylib sync 
+
+
+
+    //*****GYRO NOISE*****
+    //create dist for values
+    std::uniform_real_distribution<double> driftVals(deg2rad(0.1), deg2rad(5));//-5 to 5 in degs for the typical drift value 
+    std::uniform_real_distribution<double> bOffsetVals(deg2rad(-1.5), deg2rad(1.5));//-1 to 1 in degs for offset bias 
+    std::uniform_real_distribution<double> nVals(deg2rad(0.003), deg2rad(0.007));//N values between 0.003 deg and 0.007 deg for use in standard dev for gaussianWN
+    
+    //sample values
+    double driftVal = driftVals(gen);
+    double NVal = nVals(gen);
+    
+    std::array<double, 2> bOffsets = {bOffsetVals(gen), bOffsetVals(gen)};
+    std::array<double, 2> bKs = {0.0, 0.0};
 
 
 
@@ -135,7 +151,7 @@ int main(void){
 
                 //******PHYSICS UPDATE******    
                 stateUpdate(dt, t, U, sigmaU, currentServoX, currentServoY, servosXOffset, servosYOffset, pinkNoise, position, velocity, stateQ, stateQMeasure, 
-                        angularAcceleration, angularVelocity, angularPosition, angularVelocityMeasure, angularPositionMeasure, gen);
+                        angularAcceleration, angularVelocity, angularPosition, angularVelocityMeasure, angularPositionMeasure, gen, bOffsets, bKs, driftVal, NVal, tBurn);
                 
 
 
