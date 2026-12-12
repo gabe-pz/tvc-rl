@@ -101,19 +101,21 @@ void stateUpdate(const double dt, double t, double U, double sigmaU, float actio
     angularVelocity[0] += dt*angularAccleration[0];
     angularVelocity[1] += dt*angularAccleration[1];
     
-    //determine measured angularVelocity to simulate sensor readings  
+    //******NOISE TERM SETUP*****
     double sigmaB = driftVal*std::sqrt(dt/epT);
-    double sigmaWN = N/std::sqrt(dt);
+    double sigmaWN = N/std::sqrt(0.0025);//where for sqrt(dt), dt is the report period of sensor using in seconds
     std::normal_distribution<double> gaussianDistBias(0, sigmaB);
     std::normal_distribution<double> gaussianDistWN(0, sigmaWN);
     
+    //bias values for each angularV axis
     bKs[0] += gaussianDistBias(gen);                                                           
     bKs[1] += gaussianDistBias(gen);
-
+    
+    //*****DETERMINE MEASURED ANGULAR VELOCITY*****
     angularVelocityMeasure[0] = angularVelocity[0] + gaussianDistWN(gen) + bOffsets[0] + bKs[0];
     angularVelocityMeasure[1] = angularVelocity[1] + gaussianDistWN(gen) + bOffsets[1] + bKs[1];
-
-    //convert both angularVelocity and measuredAngularVelocity to pure quaternions
+    
+    //convert both true and measured angular velocity to pure quaterinons
     std::array<double, 4> angularVelocityQ = vectorToPureQuaternion(angularVelocity);
     std::array<double, 4> angularVelocityMeasureQ = vectorToPureQuaternion(angularVelocityMeasure);
     

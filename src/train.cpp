@@ -27,7 +27,7 @@ int main(void){
     //time and ep
     const double dt = 0.0001;
     const double simTime = tBurn; 
-    const int numEpisodes = 70000;
+    const int numEpisodes = 150000;
     const int epBatchAmount = 1000;
     const int epBatchAmountCSV = 100;
 
@@ -160,9 +160,9 @@ int main(void){
         
         //*****GYRO NOISE*****
         //create dist for values
-        std::uniform_real_distribution<double> driftVals(deg2rad(0.1), deg2rad(1));//-5 to 5 in degs for the typical drift value 
-        std::uniform_real_distribution<double> bOffsetVals(deg2rad(-2), deg2rad(2));//-1 to 1 in degs for offset bias 
-        std::uniform_real_distribution<double> nVals(deg2rad(0.003), deg2rad(0.007));//N values between 0.003 deg and 0.007 deg for use in standard dev for gaussianWN
+        std::uniform_real_distribution<double> driftVals(deg2rad(0.1), deg2rad(5));
+        std::uniform_real_distribution<double> bOffsetVals(deg2rad(-6), deg2rad(6));
+        std::uniform_real_distribution<double> nVals(deg2rad(0.005), deg2rad(0.01));
         
         //sample values
         double driftVal = driftVals(gen);
