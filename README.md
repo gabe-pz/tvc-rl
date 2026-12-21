@@ -1,20 +1,56 @@
 # REINFORCE for Thrust Vector Control (TVC)
+
+### Introduction
 The goal for this project was to use the policy gradient method, REINFORCE, to train a policy that learns to keep a finless model rocket stable throughout powered flight. Training was done completely in this simulator, which uses 4th order Runge-Kutta numerical integration, a stochastic wind turbulence model, gyro noise model, domain randomization, quaternions for rotation, and raylib for visualization.
 
-A two-layer feed-forward neural network was used to output the parameters of a Gaussian distribution that serves as the policy and is sampled in training to obtain actions. The weights and biases were updated with the REINFORCE rule using vanilla stochastic gradient descent as the optimizer. 
+A two-layer feed-forward neural network was used to output the parameters of a Gaussian distribution that serves as the policy and is sampled in training to obtain actions. The weights and biases were updated with the REINFORCE rule using vanilla stochastic gradient descent as the optimizer.
 
-After about 70,000 episodes of training, the model rocket obtained stable flight within a 1 degree margin of error on both axes, with the ability to fly stably under various wind and sensor noise conditions, due to the usage of domain randomization in training. 
+After about 70,000 episodes of training, the model rocket obtained stable flight within a 1 degree margin of error on both axes, with the ability to fly stably under various wind and sensor noise conditions, due to the usage of domain randomization in training.
 
-# State 
+### Problem Overview
+In general a model rocket is said to be stable if the center of pressure, which is the point where all the aerodynamics forces seem to concentrate, is behind the center of gravity, since the torques generated from the forces at the CP would restore the model rockets orientation if it deviated from vertical, allowing it fly stable. 
+
+Due to some aerodynamics, model rockets with **fins** typically get the CP behind the CG. But if you have a model rocket with no fins then typically the CP wont be behind the CG, and thus you will not have that aerodynamic restoring force and the model rocket won't fly stable naturally.
+
+Thus for finless model rockets, one must rely upon some other method for keeping the rocket stable in flight. The method I will use is Thrust Vector Control(TVC), which like the name implies, is a method that controls the thrust vector to produce restoring forces whenever the model rocket deviates from vertical. 
+
+The way this is done is by mounting the motor to a gimbal, so that the thrust vector can be moved around to desired angles.
+
+### Solution
+The question is then for some angle that the model rocket is at with respect to vertical(wrt) vertical, which angles must the agent move the thrust vector to, such that it heads back to vertical? 
+
+The typical answer is to simply use a classical controller, that looks are the current error, the future error, and the past error, multiples each one by some constant, then adds them up, to produce a control signal. This is known as a PID controller, where it is given by 
+
+$$u(t) = k_p*e(t) + k_d\frac{de(t)}{dt}+k_i\int_0^t dt'e(t')$$
+
+The function e(t) is the error at some time t, and it is how far the agent is from its goal, taking the derivative of this, wrt to time, allows a future insight into where the error is headed, by seeing its rate of change, then the integral of the error, from the start at t=0, to the time t, gives the accumulation of the error up to t, which allows a insight into the past error. 
+
+The bread and butter here is to find the correct gains(constant for each term), such that the agent acheives the goal. 
+
+The problem with this is that it does not automatically update its constant values after flights, meaning it has to be done by a person manually. Given the fact that I am lazy, then I decided the just use policy gradient methods with REINFORCE, to get the agent to achieve stable flight on its own.
+
+Just kidding, the reason I choose it, was to apply the concepts I recently learned after finishing some books on policy gradient methods and feed forward networks, to a real world problem.
+
+# State
 In general for a Reinforcement Learning(RL) problem, the state should capture relevant data of the agent, in relation to the goal. In this project, that would mean capturing the rockets angular position relative to vertical, and its time derivative.
 
-For a coordinate system of
+Given a coordinate system where,
 
 $$\hat z=\hat x \times \hat y$$
 
-The x angular position of the model rocket, relative to vertical is defined as $\theta$, and the y angular position also relative to vertical is defined as $\phi$
+Then the $x$ angular position of the model rocket, relative to vertical is defined as $\theta$, and the $y$ angular position also relative to vertical is defined as $\phi$. 
 
-The state vector used is then as follows:
+Note, the goal is to not only allow the model rocket to fly stable purely in the simulator, but also in real life, transferring the trained policy to the flight computers firmware. Therefore it is not accurate to give the agent the ground truth state of its angular position and derivative, since it will not have access to that information exactly during a real flight. 
 
-$$\vec S = (\theta, \phi, \dot{\theta}, \dot{\phi})^T$$ 
+Instead it will get its angular position and derivative, from a gyroscope sensor reading. In particular it will obtain the angular velocity, then integrate it for the angular position.
 
+Roughly, a gyroscope has a variable plate, in between two fixed plates and when the sensor rotates the Coriolis force is imposed on the variable plate, causing it to move, and thus a change in capacitance. This change is what the sensor measures in order to determine the angular velocity. 
+
+Now due to thermal effects, manufacturing errors, and other real world headaches for sensors, the sensor is not always going to produce the true angular velocity, instead its going to produce:
+$$\dot{\theta}_{meas}(t)=\dot{\theta}_{true}(t)+N(t)$$
+
+Where $N(t)$ represents the noise which models the real sensor noise. 
+
+The state vector used is then the following:
+
+$$\vec S = (\theta_{meas}, \phi_{meas}, \dot{\theta}_{meas}, \dot{\phi}_{meas})^T$$
