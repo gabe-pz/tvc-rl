@@ -19,17 +19,17 @@ The way this is done is by mounting the motor to a gimbal, so that the thrust ve
 ### Solution
 The question is then for some angle that the model rocket is at with respect to vertical(wrt) vertical, which angles must the agent move the thrust vector to, such that it heads back to vertical? 
 
-The typical answer is to simply use a classical controller, that looks are the current error, the future error, and the past error, multiples each one by some constant, then adds them up, to produce a control signal. This is known as a PID controller, where it is given by 
+The typical answer is to simply use a classical controller, that looks at the current error, the future error, and the past error, multiples each one by some constant, then adds them up, to produce a control signal. This is known as a PID controller, where it is given by 
 
 $$u(t) = k_p*e(t) + k_d\frac{de(t)}{dt}+k_i\int_0^t dt'e(t')$$
 
-The function e(t) is the error at some time t, and it is how far the agent is from its goal, taking the derivative of this, wrt to time, allows a future insight into where the error is headed, by seeing its rate of change, then the integral of the error, from the start at t=0, to the time t, gives the accumulation of the error up to t, which allows a insight into the past error. 
+The function e(t) is the error at some time t, and it is how far the agent is from its goal, taking the derivative of this, with respect to time, allows a future insight into where the error is headed, by seeing its rate of change, then the integral of the error, from the start at t=0, to the time t, gives the accumulation of the error up to t, which allows a insight into the past error. 
 
-The bread and butter here is to find the correct gains(constant for each term), such that the agent acheives the goal. 
+The bread and butter here is to find the correct gains(constant for each term), such that the agent achieves the goal. 
 
-The problem with this is that it does not automatically update its constant values after flights, meaning it has to be done by a person manually. Given the fact that I am lazy, then I decided the just use policy gradient methods with REINFORCE, to get the agent to achieve stable flight on its own.
+The problem with this is that it does not automatically update its constant values after flights to minimize the error, meaning it has to be done by a person manually. It also generalizes very poorly, meaning tuned gains for one flight condition, might be useless for another. 
 
-Just kidding, the reason I choose it, was to apply the concepts I recently learned after finishing some books on policy gradient methods and feed forward networks, to a real world problem.
+But for the most part, flight conditions are fairly constant for model rockets at this scale, so the reason I chose to use policy gradient methods and neural nets, was to apply the concepts I recently learned after finishing some books on the subject, rather than it being a practical need. 
 
 # State
 In general for a Reinforcement Learning(RL) problem, the state should capture relevant data of the agent, in relation to the goal. In this project, that would mean capturing the rockets angular position relative to vertical, and its time derivative.
