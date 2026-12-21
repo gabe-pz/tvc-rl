@@ -23,7 +23,7 @@ The typical answer is to simply use a classical controller, that looks at the cu
 
 $$u(t) = k_p*e(t) + k_d\frac{de(t)}{dt}+k_i\int_0^t dt'e(t')$$
 
-The function e(t) is the error at some time t, and it is how far the agent is from its goal, taking the derivative of this, with respect to time, allows a future insight into where the error is headed, by seeing its rate of change, then the integral of the error, from the start at t=0, to the time t, gives the accumulation of the error up to t, which allows a insight into the past error. 
+The function e(t) is the error at some time t, and it is how far the agent is from its goal, which is obviously the current error, taking the derivative of this, with respect to time, allows a future insight into where the error is headed, by seeing its rate of change, then the integral of the error, from the start at t=0, to the time t, gives the accumulation of the error up to t, which allows a insight into the past error. 
 
 The bread and butter here is to find the correct gains(constant for each term), such that the agent achieves the goal. 
 
