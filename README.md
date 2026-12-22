@@ -12,7 +12,7 @@ In general a model rocket is said to be stable if the center of pressure, which 
 
 Due to some aerodynamics, model rockets with **fins** typically get the CP behind the CG. But if you have a model rocket with no fins then typically the CP wont be behind the CG, and thus you will not have that aerodynamic restoring force and the model rocket won't fly stable naturally.
 
-Thus for finless model rockets, one must rely upon some other method for keeping the rocket stable in flight. The method I will use is Thrust Vector Control(TVC), which like the name implies, is a method that controls the thrust vector to produce restoring forces whenever the model rocket deviates from vertical. 
+Therefore for finless model rockets, one must rely upon some other method for keeping the rocket stable in flight. The method I will use is Thrust Vector Control(TVC), which like the name implies, is a method that controls the thrust vector to produce restoring forces whenever the model rocket deviates from vertical. 
 
 The way this is done is by mounting the motor to a gimbal, so that the thrust vector can be moved around to desired angles.
 
@@ -21,9 +21,9 @@ The question is then for some angle that the model rocket is at with respect to 
 
 The typical answer is to simply use a classical controller, that looks at the current error, the future error, and the past error, multiples each one by some constant, then adds them up, to produce a control signal. This is known as a PID controller, where it is given by 
 
-$$u(t) = k_p*e(t) + k_d\frac{de(t)}{dt}+k_i\int_0^t dt'e(t')$$
+$$u(t) = k_pe(t) + k_d\frac{de(t)}{dt}+k_i\int_0^t dt'e(t')$$
 
-The function e(t) is the error at some time t, and it is how far the agent is from its goal, which is obviously the current error, taking the derivative of this, with respect to time, allows a future insight into where the error is headed, by seeing its rate of change, then the integral of the error, from the start at t=0, to the time t, gives the accumulation of the error up to t, which allows a insight into the past error. 
+The function e(t) is the error at some time t, and it is how far the agent is from its goal, which is the current error, taking the derivative of this, with respect to time, allows a future insight into where the error is headed, by seeing its rate of change, then the integral of the error, from the start at t=0, to the time t, gives the accumulation of the error up to t, which allows a insight into the past error. 
 
 The bread and butter here is to find the correct gains(constant for each term), such that the agent achieves the goal. 
 
@@ -38,19 +38,21 @@ Given a coordinate system where,
 
 $$\hat z=\hat x \times \hat y$$
 
-Then the $x$ angular position of the model rocket, relative to vertical is defined as $\theta$, and the $y$ angular position also relative to vertical is defined as $\phi$. 
+Then the $x$ angular position of the model rocket, relative to vertical is defined as $\theta$, and the $y$ angular position also relative to vertical is defined as $\phi$. So the state for the model rocket would then be: 
 
-Note, the goal is to not only allow the model rocket to fly stable purely in the simulator, but also in real life, transferring the trained policy to the flight computers firmware. Therefore it is not accurate to give the agent the ground truth state of its angular position and derivative, since it will not have access to that information exactly during a real flight. 
+$$\vec s = (\theta, \phi, \dot{\theta}, \dot{\phi})$$
 
-Instead it will get its angular position and derivative, from a gyroscope sensor reading. In particular it will obtain the angular velocity, then integrate it for the angular position.
+The issue with this state is that the agent would be trained on the exact angles and their derivatives in the simulator, but in real world flights, the state it receives are from sensors, and therefore not exact. So in order to train the policy in the sim, such that it transfers to the real world, the sensor noise must be modeled in the simulator, and the agent must be then given a state that includes that noise. 
 
 Roughly, a gyroscope has a variable plate, in between two fixed plates and when the sensor rotates the Coriolis force is imposed on the variable plate, causing it to move, and thus a change in capacitance. This change is what the sensor measures in order to determine the angular velocity. 
 
-Now due to thermal effects, manufacturing errors, and other real world headaches for sensors, the sensor is not always going to produce the true angular velocity, instead its going to produce:
-$$\dot{\theta}_{meas}(t)=\dot{\theta}_{true}(t)+N(t)$$
+Due to thermal effects, manufacturing errors, and other real world headaches for sensors, the plate is not always going to be centered, and will get bumped around from time to time, and the components reading the change in capacitance are not perfect. So what the sensor actually produces is:
+$$\dot{\theta}_{meas}(t)=\dot{\theta}_{true}(t)+N(t)+b(t)$$
 
-Where $N(t)$ represents the noise which models the real sensor noise. 
+Where $N(t)$ represents the sensor noise at time $t$ and $b(t)$ represents the bias. To obtain the angular positions, it is then done so with
 
-The state vector used is then the following:
+$$\theta_{meas}(t)=\int_0^{t}dt'\dot{\theta}_{meas}(t')$$ 
+
+Therefore these terms are what is used for both axes, in order to obtain the state that the agent is trained on, which can be written as such:
 
 $$\vec S = (\theta_{meas}, \phi_{meas}, \dot{\theta}_{meas}, \dot{\phi}_{meas})^T$$
