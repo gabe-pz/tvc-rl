@@ -42,17 +42,12 @@ Then the $x$ angular position of the model rocket, relative to vertical is defin
 
 $$\vec s = (\theta, \phi, \dot{\theta}, \dot{\phi})$$
 
-The issue with this state is that the agent would be trained on the exact angles and their derivatives in the simulator, but in real world flights, the state it receives are from sensors, and therefore not exact. So in order to train the policy in the sim, such that it transfers to the real world, the sensor noise must be modeled in the simulator, and the agent must be then given a state that includes that noise. 
+The issue with this state is that the agent would be trained on the exact angles and their derivatives in the simulator, but in real world flights, the state it receives are from sensors, and therefore not exact. So in order to train the policy in the sim, such that it transfers to the real world, the sensor noise must be modeled and applied to angular terms, then the agent should be given a state with those noisy angular readings for training.
 
-Roughly, a gyroscope has a variable plate, in between two fixed plates and when the sensor rotates the Coriolis force is imposed on the variable plate, causing it to move, and thus a change in capacitance. This change is what the sensor measures in order to determine the angular velocity. 
+Roughly speaking, a gyroscope has a variable plate, in between two fixed plates and when the sensor rotates the Coriolis force is imposed on the variable plate, causing it to move, and thus a change in capacitance. This change is what the sensor measures in order to determine the angular velocity. 
 
-Due to thermal effects, manufacturing errors, and other real world headaches for sensors, the plate is not always going to be centered, and will get bumped around from time to time, and the components reading the change in capacitance are not perfect. So what the sensor actually produces is:
-$$\dot{\theta}_{meas}(t)=\dot{\theta}_{true}(t)+N(t)+b(t)$$
+Due to thermal effects, manufacturing errors, and other real world headaches for sensors, the plate is not always going to be centered when at rest, and will get bumped around from time to time, also the electrical components reading the change in capacitance are not perfect, and will also contribute to some noise. Thus what the sensor actually produces is
+$$\dot{\theta}_{meas}(t)=\dot{\theta}_{true}(t)+N(t)$$
 
-Where $N(t)$ represents the sensor noise at time $t$ and $b(t)$ represents the bias. To obtain the angular positions, it is then done so with
-
-$$\theta_{meas}(t)=\int_0^{t}dt'\dot{\theta}_{meas}(t')$$ 
-
-Therefore these terms are what is used for both axes, in order to obtain the state that the agent is trained on, which can be written as such:
-
-$$\vec S = (\theta_{meas}, \phi_{meas}, \dot{\theta}_{meas}, \dot{\phi}_{meas})^T$$
+Where $N(t)$ represents the sensor noise at time $t$. Therefore, the state the agent receives, will use the above representation for the angular velocity components, and integrate that expression for the angular position components. It is expressed with:
+$$\vec s = (\theta_{meas}, \phi_{meas}, \dot{\theta}_{meas}, \dot{\phi}_{meas})^T$$
