@@ -47,7 +47,9 @@ The issue with this state is that the agent would be trained on the exact angles
 Roughly speaking, a gyroscope has a variable plate, in between two fixed plates and when the sensor rotates the Coriolis force is imposed on the variable plate, causing it to move, and thus a change in capacitance. This change is what the sensor measures in order to determine the angular velocity. 
 
 Due to thermal effects, manufacturing errors, and other real world headaches for sensors, the plate is not always going to be centered when at rest, and will get bumped around from time to time, also the electrical components reading the change in capacitance are not perfect, and will also contribute to some noise. Thus what the sensor actually produces is
+
 $$\dot{\theta}_{meas}(t)=\dot{\theta}_{true}(t)+N(t)$$
 
 Where $N(t)$ represents the sensor noise at time $t$. Therefore, the state the agent receives, will use the above representation for the angular velocity components, and integrate that expression for the angular position components. It is expressed with:
+
 $$\vec s = (\theta_{meas}, \phi_{meas}, \dot{\theta}_{meas}, \dot{\phi}_{meas})^T$$
