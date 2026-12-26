@@ -17,7 +17,7 @@ Therefore for finless model rockets, one must rely upon some other method for ke
 The way this is done is by mounting the motor to a gimbal, so that the thrust vector can be moved around to desired angles.
 
 ### Solution
-The question is then for some angle that the model rocket is at with respect to vertical(wrt) vertical, which angles must the agent move the thrust vector to, such that it heads back to vertical? 
+The question is then for some angle that the model rocket is at with respect to vertical, which angles must the agent move the thrust vector to, such that it heads back to vertical? 
 
 The typical answer is to simply use a classical controller, that looks at the current error, the future error, and the past error, multiples each one by some constant, then adds them up, to produce a control signal. This is known as a PID controller, where it is given by 
 
@@ -44,12 +44,24 @@ $$\vec s = (\theta, \phi, \dot{\theta}, \dot{\phi})$$
 
 The issue with this state is that the agent would be trained on the exact angles and their derivatives in the simulator, but in real world flights, the state it receives are from sensors, and therefore not exact. So in order to train the policy in the sim, such that it transfers to the real world, the sensor noise must be modeled and applied to angular terms, then the agent should be given a state with those noisy angular readings for training.
 
-Roughly speaking, a gyroscope has a variable plate, in between two fixed plates and when the sensor rotates the Coriolis force is imposed on the variable plate, causing it to move, and thus a change in capacitance. This change is what the sensor measures in order to determine the angular velocity. 
+Roughly speaking how a gyroscope work is it has a variable plate in between two fixed plates and when the sensor rotates the Coriolis force is imposed on the variable plate, causing it to move, and thus a change in capacitance. This change is what the sensor measures in order to determine the angular velocity. 
 
 Due to thermal effects, manufacturing errors, and other real world headaches for sensors, the plate is not always going to be centered when at rest, and will get bumped around from time to time, also the electrical components reading the change in capacitance are not perfect, and will also contribute to some noise. Thus what the sensor actually produces is
 
-$$\dot{\theta}_{meas}(t)=\dot{\theta}_{true}(t)+N(t)$$
+$$\dot{\psi}_{meas}(t)=\dot{\psi}_{true}(t)+N(t)$$
 
-Where $N(t)$ represents the sensor noise at time $t$. Therefore, the state the agent receives, will use the above representation for the angular velocity components, and integrate that expression for the angular position components. It is expressed with:
+Where $N(t)$ represents the sensor noise at time $t$.
+
+ Therefore, the state the agent receives, will use the above representation for the angular velocity components, and integrate that expression for the angular position components, giving the state of
 
 $$\vec s = (\theta_{meas}, \phi_{meas}, \dot{\theta}_{meas}, \dot{\phi}_{meas})^T$$
+
+# Actions 
+The actions for the agent are defined as angles that the gimbal can move to on a particular axis. There are two axes for the gimbal, x and y, and thus the action the agent takes has two components, $a_x$ and $a_y$. Since each axis is approximately independent of the other, I choose to treat the two components as independent given the state $s$, and therefore the policy can be written as
+$$\pi(a_x,a_y|S, \theta) = \pi(a_x|S, \theta) \pi(a_y|S, \theta)$$
+where $\theta$ are the parameters of the network.
+
+Since the actions are gimbal angles, the action space is continuous and defined by the physical limits of the gimbal. For the gimbal I am using, its limits per axis are $\pm5^\circ$, thus for either axis the actions are defined within:
+$$a_i \in [-5^\circ, 5^\circ], i \in {\{x,y\}}$$
+
+# Reward
