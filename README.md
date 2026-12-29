@@ -57,11 +57,24 @@ Where $N(t)$ represents the sensor noise at time $t$.
 $$\vec s = (\theta_{meas}, \phi_{meas}, \dot{\theta}_{meas}, \dot{\phi}_{meas})^T$$
 
 # Actions 
-The actions for the agent are defined as angles that the gimbal can move to on a particular axis. There are two axes for the gimbal, x and y, and thus the action the agent takes has two components, $a_x$ and $a_y$. Since each axis is approximately independent of the other, I choose to treat the two components as independent given the state $s$, and therefore the policy can be written as
-$$\pi(a_x,a_y|S, \theta) = \pi(a_x|S, \theta) \pi(a_y|S, \theta)$$
-where $\theta$ are the parameters of the network.
+An action for the agent is simply defined as a gimbal angle on a particular axis to move the motor gimbal to. 
 
-Since the actions are gimbal angles, the action space is continuous and defined by the physical limits of the gimbal. For the gimbal I am using, its limits per axis are $\pm5^\circ$, thus for either axis the actions are defined within:
+There are two axes, both $x$ and $y$, for the mount being used, and thus two components for the action that the agent takes at some time step $t$, that is 
+
+$$\vec a_t =(a_{x}, a_{y}) $$
+
+Though for the gimbal, each axis is approximately independent of the other and will thus be treated as so, therefore the policy can use the rule of 
+
+$$P(X_1, X_2|Y) = P(X_1|Y)P(X_2|Y)$$
+
+to then be written as
+
+$$\pi(\vec a|\vec S, \vec\theta)= \pi(a_x,a_y|\vec S, \vec\theta) = \pi(a_x|\vec S, \vec\theta) \pi(a_y|\vec S, \vec\theta)$$
+
+where $\vec S$ is the state vector and $\theta$ are the parameters of the network, both technically at some time $t$.
+
+Also since the actions are gimbal angles, then the action space is continuous and whose limits are defined by the physical limits of the motor gimbal. Which for the gimbal I am using, its limits per axis are $\pm5^\circ$, thus for either axis each action is defined within the space of: 
+
 $$a_i \in [-5^\circ, 5^\circ], i \in {\{x,y\}}$$
 
 # Reward
